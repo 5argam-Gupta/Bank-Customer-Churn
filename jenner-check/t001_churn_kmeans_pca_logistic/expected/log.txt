@@ -1,0 +1,322 @@
+1          options obs=100; /* cap input rows for the captured run */
+NOTE: Option OBS changed to 100.
+2
+3          libname project '.';
+NOTE: Library PROJECT assigned path=..
+4
+5          data project.data;
+6           infile datalines;
+7           input RowNumber CustomerId Surname :$20. CreditScore Geography :$10. Gender :$6. Age Tenure Balance NumOfProducts HasCrCard IsActiveMember EstimatedSalary Exited;
+8           datalines;
+69         ;
+70         run;
+NOTE: DATA PROJECT.DATA
+
+NOTE: Processing inline DATALINES (60 lines)
+
+NOTE: The data set PROJECT.DATA has 60 observations and 14 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+71
+72         /* Encoding dummy variables */
+73         data project.data; set project.data;
+74         if Gender = 'Female' then Gender_dummy = 1; else Gender_dummy = 0;
+75         run;
+NOTE: DATA PROJECT.DATA
+
+
+NOTE: There were 60 observations read from the data set PROJECT.DATA.
+NOTE: The data set PROJECT.DATA has 60 observations and 15 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+76
+77         data project.data; set project.data;
+78         if Geography = 'France' then France = 1; else France = 0;
+79         run;
+NOTE: DATA PROJECT.DATA
+
+
+NOTE: There were 60 observations read from the data set PROJECT.DATA.
+NOTE: The data set PROJECT.DATA has 60 observations and 16 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+80
+81         data project.data; set project.data;
+82         if Geography = 'Spain' then Spain = 1; else Spain = 0;
+83         run;
+NOTE: DATA PROJECT.DATA
+
+
+NOTE: There were 60 observations read from the data set PROJECT.DATA.
+NOTE: The data set PROJECT.DATA has 60 observations and 17 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+84
+85         data project.data; set project.data;
+86         if Geography = 'Germany' then Germany = 1; else Germany = 0;
+87         run;
+NOTE: DATA PROJECT.DATA
+
+
+NOTE: There were 60 observations read from the data set PROJECT.DATA.
+NOTE: The data set PROJECT.DATA has 60 observations and 18 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+88
+89         %let xvar=CreditScore Age Tenure Balance NumOfProducts HasCrCard IsActiveMember EstimatedSalary Gender_dummy France Spain Germany;
+90
+91         /* Descriptive statistics */
+92         proc means data=project.data;
+93         	var &xvar exited;
+94         run;
+NOTE: PROC MEANS
+NOTE: PROC MEANS statement used.
+95
+96         /* Unsupervised Models */
+97         /* PCA */
+98         proc princomp data=project.data out=project.pca;
+99         var &xvar;
+100
+101        /* PCA with eight components */
+102        proc princomp data=project.data n=8 out=project.pca2;
+NOTE: PROC PRINCOMP data=PROJECT.DATA
+
+NOTE: Eigenvalues of the Correlation Matrix:
+NOTE:   Prin1: Eigenvalue=1.982584  Proportion=0.1652  Cumulative=0.1652
+NOTE:   Prin2: Eigenvalue=1.777932  Proportion=0.1482  Cumulative=0.3134
+NOTE:   Prin3: Eigenvalue=1.422944  Proportion=0.1186  Cumulative=0.4320
+NOTE:   Prin4: Eigenvalue=1.405849  Proportion=0.1172  Cumulative=0.5491
+NOTE:   Prin5: Eigenvalue=1.271107  Proportion=0.1059  Cumulative=0.6550
+NOTE:   Prin6: Eigenvalue=1.013652  Proportion=0.0845  Cumulative=0.7395
+NOTE:   Prin7: Eigenvalue=0.931451  Proportion=0.0776  Cumulative=0.8171
+NOTE:   Prin8: Eigenvalue=0.764031  Proportion=0.0637  Cumulative=0.8808
+NOTE:   Prin9: Eigenvalue=0.517325  Proportion=0.0431  Cumulative=0.9239
+NOTE:   Prin10: Eigenvalue=0.465290  Proportion=0.0388  Cumulative=0.9627
+NOTE:   Prin11: Eigenvalue=0.447834  Proportion=0.0373  Cumulative=1.0000
+NOTE:   Prin12: Eigenvalue=-0.000000  Proportion=-0.0000  Cumulative=1.0000
+NOTE: Eigenvectors:
+NOTE:   Variable          Prin1      Prin2      Prin3      Prin4      Prin5      Prin6      Prin7      Prin8      Prin9      Prin10      Prin11      Prin12
+NOTE:   CreditScore    -0.240433    0.383096    0.224620    0.354325    0.043516    0.076576    0.240612   -0.428669   -0.197001   -0.539813    0.199531   -0.000000
+NOTE:   Age            -0.050454   -0.201201    0.321475    0.404192    0.223545   -0.520468   -0.255041   -0.187766   -0.014239    0.073852   -0.513261    0.000000
+NOTE:   Tenure          0.046667    0.083621   -0.299907    0.339620    0.492518    0.054475    0.146107    0.636196   -0.019293   -0.303232   -0.146926   -0.000000
+NOTE:   Balance        -0.050637    0.473316   -0.285791    0.306094    0.259969   -0.084794    0.020939   -0.194224    0.166434    0.636608    0.228324   -0.000000
+NOTE:   NumOfProducts   -0.032570    0.019806    0.476525    0.390418   -0.369496    0.074699    0.074073    0.372852    0.540561    0.072677    0.186932    0.000000
+NOTE:   HasCrCard       0.085261   -0.147606    0.255584   -0.229659    0.527822    0.376304    0.319386   -0.274323    0.467358    0.028123   -0.190262    0.000000
+NOTE:   IsActiveMember    0.357217    0.086466    0.432274    0.147112    0.078792    0.435685   -0.042883    0.123489   -0.580240    0.322477   -0.051265    0.000000
+NOTE:   EstimatedSalary    0.332664   -0.146717    0.252016   -0.163498    0.283424   -0.541018    0.254182    0.088247   -0.099441   -0.019428    0.567339   -0.000000
+NOTE:   Gender_dummy   -0.288348   -0.081655    0.144871   -0.064394    0.358121    0.188209   -0.739146    0.054091    0.064400   -0.105466    0.396040    0.000000
+NOTE:   France         -0.564824   -0.351637    0.023827    0.052055    0.047652    0.043342    0.294996    0.085823   -0.213771    0.229633    0.087078    0.591184
+NOTE:   Spain           0.045710    0.593931    0.225582   -0.378010    0.024147   -0.174375   -0.125694    0.167598    0.083164   -0.076126   -0.218484    0.562186
+NOTE:   Germany         0.532958   -0.217905   -0.243648    0.314254   -0.072186    0.125205   -0.179372   -0.250657    0.137683   -0.160739    0.123376    0.578315
+NOTE: Number of Observations: 60
+NOTE: Analysis based on Correlation Matrix
+NOTE: The data set PROJECT.PCA has 60 observations and 30 variables.
+NOTE: ODS plot written: ./ods_output/princomp_scree.svg
+NOTE: PROC PRINCOMP ODS Graphics generated.
+NOTE: PROC PRINCOMP completed.
+103        var &xvar;
+104        run;
+NOTE: PROC PRINCOMP data=PROJECT.DATA
+
+NOTE: Eigenvalues of the Correlation Matrix:
+NOTE:   Prin1: Eigenvalue=1.982584  Proportion=0.1652  Cumulative=0.1652
+NOTE:   Prin2: Eigenvalue=1.777932  Proportion=0.1482  Cumulative=0.3134
+NOTE:   Prin3: Eigenvalue=1.422944  Proportion=0.1186  Cumulative=0.4320
+NOTE:   Prin4: Eigenvalue=1.405849  Proportion=0.1172  Cumulative=0.5491
+NOTE:   Prin5: Eigenvalue=1.271107  Proportion=0.1059  Cumulative=0.6550
+NOTE:   Prin6: Eigenvalue=1.013652  Proportion=0.0845  Cumulative=0.7395
+NOTE:   Prin7: Eigenvalue=0.931451  Proportion=0.0776  Cumulative=0.8171
+NOTE:   Prin8: Eigenvalue=0.764031  Proportion=0.0637  Cumulative=0.8808
+NOTE: Eigenvectors:
+NOTE:   Variable          Prin1      Prin2      Prin3      Prin4      Prin5      Prin6      Prin7      Prin8
+NOTE:   CreditScore    -0.240433    0.383096    0.224620    0.354325    0.043516    0.076576    0.240612   -0.428669
+NOTE:   Age            -0.050454   -0.201201    0.321475    0.404192    0.223545   -0.520468   -0.255041   -0.187766
+NOTE:   Tenure          0.046667    0.083621   -0.299907    0.339620    0.492518    0.054475    0.146107    0.636196
+NOTE:   Balance        -0.050637    0.473316   -0.285791    0.306094    0.259969   -0.084794    0.020939   -0.194224
+NOTE:   NumOfProducts   -0.032570    0.019806    0.476525    0.390418   -0.369496    0.074699    0.074073    0.372852
+NOTE:   HasCrCard       0.085261   -0.147606    0.255584   -0.229659    0.527822    0.376304    0.319386   -0.274323
+NOTE:   IsActiveMember    0.357217    0.086466    0.432274    0.147112    0.078792    0.435685   -0.042883    0.123489
+NOTE:   EstimatedSalary    0.332664   -0.146717    0.252016   -0.163498    0.283424   -0.541018    0.254182    0.088247
+NOTE:   Gender_dummy   -0.288348   -0.081655    0.144871   -0.064394    0.358121    0.188209   -0.739146    0.054091
+NOTE:   France         -0.564824   -0.351637    0.023827    0.052055    0.047652    0.043342    0.294996    0.085823
+NOTE:   Spain           0.045710    0.593931    0.225582   -0.378010    0.024147   -0.174375   -0.125694    0.167598
+NOTE:   Germany         0.532958   -0.217905   -0.243648    0.314254   -0.072186    0.125205   -0.179372   -0.250657
+NOTE: Number of Observations: 60
+NOTE: Analysis based on Correlation Matrix
+NOTE: The data set PROJECT.PCA2 has 60 observations and 26 variables.
+NOTE: ODS plot written: ./ods_output/princomp_scree.svg
+NOTE: PROC PRINCOMP ODS Graphics generated.
+NOTE: PROC PRINCOMP completed.
+105
+106        /* K-means + PCA */
+107        /* Standardize the dataset */
+108        proc stdize data=project.data out=project.data_std method=std;
+109        	var &xvar;
+110        run;
+NOTE: PROC STDIZE data=PROJECT.DATA
+
+NOTE: PROC STDIZE: Wrote 60 rows to PROJECT.DATA_STD
+111
+112        /* K-means */
+113        proc fastclus data=project.data_std maxclusters=5 drift distance out=project.kmeans;
+114        	var &xvar;
+115        run;
+NOTE: PROC FASTCLUS data=PROJECT.DATA_STD maxclusters=5
+
+116
+117        /* Calculate mean of variables in each cluster */
+118        proc sql;
+119        	create table project.data2 as
+120        	select b.*, a.Cluster
+121        	from project.kmeans a , project.data b
+122        	where a.RowNumber = b.RowNumber;
+123        run;
+NOTE: PROC SQL 
+
+NOTE: Table PROJECT.DATA2 created, with 60 rows and 19 columns.
+NOTE: PROC SQL statement used.
+124        quit;
+125
+126        proc sql;
+127        	select 	cluster,
+128        			mean(CreditScore) as CreditScore,
+129        			mean(Age) as Age,
+130        			mean(Tenure) as Tenure,
+131        			mean(Balance) as Balance,
+132        			mean(EstimatedSalary) as salary,
+133        			mean(NumOfProducts) as numofprod,
+134        			mean(HasCrCard) as creditcard,
+135        			mean(IsActiveMember) as isactivemember,
+136        			mean(Exited) as exited,
+137        			mean(Gender_dummy) as female,
+138        			mean(France) as france,
+139        			mean(Germany) as germany,
+140        			mean(Spain) as spain
+141        	from project.data2
+142        	group by cluster;
+143        run;
+NOTE: PROC SQL 
+
+NOTE: PROC SQL statement used.
+144        quit;
+145
+146
+147        /* PCA */
+148        proc princomp data=project.kmeans plots(only)=(scree) out=project.kmeans_pca;
+149        	var &xvar;
+150        run;
+NOTE: PROC PRINCOMP data=PROJECT.KMEANS
+
+NOTE: Eigenvalues of the Correlation Matrix:
+NOTE:   Prin1: Eigenvalue=1.982584  Proportion=0.1652  Cumulative=0.1652
+NOTE:   Prin2: Eigenvalue=1.777932  Proportion=0.1482  Cumulative=0.3134
+NOTE:   Prin3: Eigenvalue=1.422944  Proportion=0.1186  Cumulative=0.4320
+NOTE:   Prin4: Eigenvalue=1.405849  Proportion=0.1172  Cumulative=0.5491
+NOTE:   Prin5: Eigenvalue=1.271107  Proportion=0.1059  Cumulative=0.6550
+NOTE:   Prin6: Eigenvalue=1.013652  Proportion=0.0845  Cumulative=0.7395
+NOTE:   Prin7: Eigenvalue=0.931451  Proportion=0.0776  Cumulative=0.8171
+NOTE:   Prin8: Eigenvalue=0.764031  Proportion=0.0637  Cumulative=0.8808
+NOTE:   Prin9: Eigenvalue=0.517325  Proportion=0.0431  Cumulative=0.9239
+NOTE:   Prin10: Eigenvalue=0.465290  Proportion=0.0388  Cumulative=0.9627
+NOTE:   Prin11: Eigenvalue=0.447834  Proportion=0.0373  Cumulative=1.0000
+NOTE:   Prin12: Eigenvalue=-0.000000  Proportion=-0.0000  Cumulative=1.0000
+NOTE: Eigenvectors:
+NOTE:   Variable          Prin1      Prin2      Prin3      Prin4      Prin5      Prin6      Prin7      Prin8      Prin9      Prin10      Prin11      Prin12
+NOTE:   CreditScore    -0.240433    0.383096    0.224620    0.354325    0.043516    0.076576    0.240612   -0.428669   -0.197001   -0.539813    0.199531    0.000000
+NOTE:   Age            -0.050454   -0.201201    0.321475    0.404192    0.223545   -0.520468   -0.255041   -0.187766   -0.014239    0.073852   -0.513261    0.000000
+NOTE:   Tenure          0.046667    0.083621   -0.299907    0.339620    0.492518    0.054475    0.146107    0.636196   -0.019293   -0.303232   -0.146926    0.000000
+NOTE:   Balance        -0.050637    0.473316   -0.285791    0.306094    0.259969   -0.084794    0.020939   -0.194224    0.166434    0.636608    0.228324   -0.000000
+NOTE:   NumOfProducts   -0.032570    0.019806    0.476525    0.390418   -0.369496    0.074699    0.074073    0.372852    0.540561    0.072677    0.186932    0.000000
+NOTE:   HasCrCard       0.085261   -0.147606    0.255584   -0.229659    0.527822    0.376304    0.319386   -0.274323    0.467358    0.028123   -0.190262   -0.000000
+NOTE:   IsActiveMember    0.357217    0.086466    0.432274    0.147112    0.078792    0.435685   -0.042883    0.123489   -0.580240    0.322477   -0.051265   -0.000000
+NOTE:   EstimatedSalary    0.332664   -0.146717    0.252016   -0.163498    0.283424   -0.541018    0.254182    0.088247   -0.099441   -0.019428    0.567339   -0.000000
+NOTE:   Gender_dummy   -0.288348   -0.081655    0.144871   -0.064394    0.358121    0.188209   -0.739146    0.054091    0.064400   -0.105466    0.396040   -0.000000
+NOTE:   France         -0.564824   -0.351637    0.023827    0.052055    0.047652    0.043342    0.294996    0.085823   -0.213771    0.229633    0.087078    0.591184
+NOTE:   Spain           0.045710    0.593931    0.225582   -0.378010    0.024147   -0.174375   -0.125694    0.167598    0.083164   -0.076126   -0.218484    0.562186
+NOTE:   Germany         0.532958   -0.217905   -0.243648    0.314254   -0.072186    0.125205   -0.179372   -0.250657    0.137683   -0.160739    0.123376    0.578315
+NOTE: Number of Observations: 60
+NOTE: Analysis based on Correlation Matrix
+NOTE: The data set PROJECT.KMEANS_PCA has 60 observations and 32 variables.
+NOTE: ODS plot written: ./ods_output/princomp_scree.svg
+NOTE: PROC PRINCOMP ODS Graphics generated.
+NOTE: PROC PRINCOMP completed.
+151
+152        /* Visualization */
+153        title "K-Means Clustering";
+154        proc sgplot data=project.kmeans_pca;
+155        styleattrs datasymbols=(circlefilled)
+156         datacontrastcolors=(purple green red orange blue);
+157        	scatter x=Prin1 y=Prin2 / group=CLUSTER;
+158        	xaxis grid;
+159        	yaxis grid;
+160        run;
+NOTE: PROC SGPLOT data=PROJECT.KMEANS_PCA
+
+NOTE: PROC SGPLOT output written to: ./ods_output/sgplot.svg
+161
+162        /* Add a log transformation of EstimatedSalary */
+163        data project.data; set project.data;
+164        ln_EstimatedSalary =log(EstimatedSalary);
+165        run;
+NOTE: DATA PROJECT.DATA
+
+
+NOTE: There were 60 observations read from the data set PROJECT.DATA.
+NOTE: The data set PROJECT.DATA has 60 observations and 19 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+166
+167        /* Supervised model */
+168        /* Randomly split the data into 2 datasets with sampling rate be .80 */
+169        PROC SURVEYSELECT DATA=project.data OUT=project.split METHOD=SRS
+170        SAMPRATE=0.80
+171        OUTALL SEED=12345 NOPRINT;
+172        RUN;
+NOTE: PROC SURVEYSELECT data=PROJECT.DATA
+
+173
+174        /* Train data */
+175        DATA project.train; SET project.split;
+176        IF SELECTED=1;
+177        RUN;
+NOTE: DATA PROJECT.TRAIN
+
+
+NOTE: There were 60 observations read from the data set PROJECT.SPLIT.
+NOTE: The data set PROJECT.TRAIN has 48 observations and 20 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+178
+179        /* Test data */
+180        DATA project.test; SET project.split;
+181        IF SELECTED=0;
+182        RUN;
+NOTE: DATA PROJECT.TEST
+
+
+NOTE: There were 60 observations read from the data set PROJECT.SPLIT.
+NOTE: The data set PROJECT.TEST has 12 observations and 20 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+183
+184        /* Run logistic model 1 from train data with all variables and get ROC for both train and test data with model 1 */
+185        PROC LOGISTIC DATA=project.train;
+186        MODEL Exited = CreditScore Tenure Balance NumOfProducts HasCrCard IsActiveMember;
+187        SCORE DATA=project.test OUT=valpred OUTROC=VROC;
+188        ROC; ROCCONTRAST;
+189        Run;
+NOTE: PROC LOGISTIC data=PROJECT.TRAIN
+
+NOTE: SCORE output dataset WORK.VALPRED written with 12 observations.
+NOTE: OUTROC dataset WORK.VROC written with 12 points.
+NOTE: ODS plot written: ./ods_output/logistic_rocoverlay.svg
+NOTE: ODS plot written: ./ods_output/logistic_roccurve.svg
+NOTE: PROC LOGISTIC ODS Graphics generated.

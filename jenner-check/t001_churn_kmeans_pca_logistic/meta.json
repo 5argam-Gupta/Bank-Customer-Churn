@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_churn_kmeans_pca_logistic",
+  "source_file": "Team25_SAS.sas",
+  "source_blob_sha": "9b2dd86d2d92a156c2a9134c4cceee189c43bb70",
+  "source_commit": "b148552813ff144adc7217fe339b16d17f5f98f6",
+  "notes": "Lines 8-125 of Team25_SAS.sas (dummy encoding, PROC MEANS, PRINCOMP, STDIZE, FASTCLUS, cluster profile SQL, SGPLOT, SURVEYSELECT split, first PROC LOGISTIC with SCORE/ROC) unmodified. The PROC IMPORT of Churn_Modelling.csv and the libname are replaced by a 60-row mock datalines table in autoexec.sas; later logistic models are not included."
+}
